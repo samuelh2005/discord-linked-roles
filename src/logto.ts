@@ -6,9 +6,7 @@ import { NeedsLinkError, NeedsReauthError } from './errors.js';
 const issuer = `${config.LOGTO_ENDPOINT}/oidc`;
 const jwks = createRemoteJWKSet(new URL(`${issuer}/jwks`));
 
-// The Account API path. Logto's guide shows /my-account/..., its OpenAPI reference shows
-// /api/my-account/.... If one 404s on a known-good user, switch the prefix here.
-const ACCOUNT_API = `${config.LOGTO_ENDPOINT}/my-account`;
+const ACCOUNT_API = `${config.LOGTO_ENDPOINT}/api/my-account`;
 
 const basic = (id: string, secret: string) =>
   'Basic ' + Buffer.from(`${id}:${secret}`).toString('base64');
