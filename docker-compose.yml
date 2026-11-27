@@ -1,0 +1,55 @@
+# Coolify: New Resource -> Docker Compose (from your Git repo), then
+#  1. set the domain for the `app` service in the UI WITH the port: https://linked-roles.example.com:3000
+#  2. fill in the environment variables Coolify detects below
+# Coolify's proxy (Traefik/Caddy) routes to the exposed port, so no `ports:` mapping.
+services:
+  app:
+    build:
+      context: .
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      PORT: "3000"
+      DATABASE_PATH: /data/data.db
+
+      # This service. BASE_URL must equal the public URL you set as the domain.
+      BASE_URL: ${BASE_URL:?}
+      COOKIE_SECRET: ${COOKIE_SECRET:?}            # openssl rand -hex 32
+      TOKEN_ENC_KEY: ${TOKEN_ENC_KEY:?}            # openssl rand -base64 32
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?}  # openssl rand -hex 24
+      RESYNC_INTERVAL_MIN: ${RESYNC_INTERVAL_MIN:-15}
+
+      # Discord application
+      DISCORD_APP_ID: ${DISCORD_APP_ID:?}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:?}
+      PLATFORM_NAME: ${PLATFORM_NAME:-My Service}
+
+      # Logto
+      LOGTO_ENDPOINT: ${LOGTO_ENDPOINT:?}
+      LOGTO_APP_ID: ${LOGTO_APP_ID:?}
+      LOGTO_APP_SECRET: ${LOGTO_APP_SECRET:?}
+      LOGTO_M2M_ID: ${LOGTO_M2M_ID:?}
+      LOGTO_M2M_SECRET: ${LOGTO_M2M_SECRET:?}
+      LOGTO_MGMT_RESOURCE: ${LOGTO_MGMT_RESOURCE:?}
+      LOGTO_DISCORD_TARGET: ${LOGTO_DISCORD_TARGET:?}
+      LOGTO_DIRECT_SIGN_IN: ${LOGTO_DIRECT_SIGN_IN:-}
+
+      # Logto role names
+      ROLE_MEMBER: ${ROLE_MEMBER:-Member}
+      ROLE_STAFF: ${ROLE_STAFF:-Staff}
+    volumes:
+      - linked-roles-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  linked-roles-data:

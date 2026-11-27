@@ -1,0 +1,4 @@
+# Don't run esbuild's postinstall (tsx works without it); stops pnpm failing
+# frozen installs with ERR_PNPM_IGNORED_BUILDS. better-sqlite3 ships prebuilt binaries.
+allowBuilds:
+  esbuild: false
